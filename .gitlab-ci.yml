@@ -1,0 +1,31 @@
+# Определяем стадии пайплайна
+stages:
+  - build
+  - test
+
+build_job:
+  stage: build
+  image: python:3.11   # Docker-образ, в котором будет выполняться сборка
+  script:
+    - python --version  # Проверка версии Python
+    - pip install -r requirements.txt  # Установка зависимостей
+    - echo "Сборка закончена"  # Символическая сборка, т.к. Python не компилируется
+  artifacts:
+    paths:
+      - .               # Сохраняем файлы для следующего этапа
+  tags: []
+  # Комментарий:
+  # build_job создает среду выполнения, устанавливает зависимости.
+  # Для Python как таковой "сборки" нет, поэтому выполняем символическую сборку.
+
+test_job:
+  stage: test
+  image: python:3.11  # Используем такой же Docker-образ
+  script:
+    - pip install -r requirements.txt  # Установка зависимостей для тестов
+    - pytest -v                        # Запуск unit-тестов
+  dependencies:
+    - build_job                        # Получаем артефакты со стадии build
+  tags: []
+  # Комментарий:
+  # test_job запускает pytest. Если хотя бы один тест упадёт — пайплайн будет красным.
